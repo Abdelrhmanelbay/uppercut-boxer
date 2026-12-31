@@ -236,7 +236,9 @@ input.name:focus{outline:none; border-color:var(--yellow);}
     <div id="upStatList"></div>
     <div class="divider"></div>
     <div id="upPreview" class="muted" style="font-size:12.5px; line-height:1.9;"></div>
-    <div style="height:14px"></div>
+    <div style="height:12px"></div>
+    <button class="btn ghost sm" id="btnRespec">إعادة توزيع النقاط (مرة واحدة مجاناً)</button>
+    <div style="height:10px"></div>
     <button class="btn" id="btnUpDone">تمام</button>
   </section>
 
@@ -386,6 +388,7 @@ const DEFAULT_STATE = {
   perks:[],
   maxLevel:1,
   wins:0,
+  respecUsed:false,
   created:false
 };
 
@@ -832,7 +835,7 @@ function startFight(level){
   D = derived();
   const eHp = 80 + i*20;
   F = {
-    level, op, t:0, dur:100000, over:false, winner:null,
+    level, op, t:0, dur:75000, over:false, winner:null,
     shake:0, flash:0, koT:0,
     p:{ hp:D.maxHp, maxHp:D.maxHp, sta:D.maxSta, maxSta:D.maxSta,
         cd:{jab:0,cross:0,hook:0,body:0,special:0},
@@ -1297,6 +1300,16 @@ $('#btnToMap').onclick = () => {
 };
 
 $('#btnUpgrade').onclick = () => { renderUpgrade(); show('upgrade'); };
+$('#btnRespec').onclick = () => {
+  if(state.respecUsed){ toast('استخدمت إعادة التوزيع المجانية'); return; }
+  const spent = (state.base.pow + state.base.spd + state.base.sta + state.base.chin) - 12;
+  if(spent <= 0){ toast('مفيش نقاط موزّعة ترجع'); return; }
+  state.base = {pow:3, spd:3, sta:3, chin:3};
+  state.points += spent;
+  state.respecUsed = true;
+  save(); renderUpgrade();
+  toast('رجعت ' + spent + ' نقطة — وزّعها من جديد');
+};
 $('#btnUpDone').onclick = () => {
   state.base = JSON.parse(JSON.stringify(upDraft.base));
   state.points = upDraft.points;
